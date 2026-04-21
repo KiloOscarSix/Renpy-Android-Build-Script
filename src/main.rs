@@ -18,10 +18,10 @@ impl Drop for BackupGuard {
         if self.backup_dir.exists() {
             println!("\n[RESTORE] Restoring original images from backup...");
 
-            if self.images_dir.exists() {
-                if let Err(e) = fs::remove_dir_all(&self.images_dir) {
-                    eprintln!("Warning: Failed to remove compressed dir: {}", e);
-                }
+            if self.images_dir.exists()
+                && let Err(e) = fs::remove_dir_all(&self.images_dir)
+            {
+                eprintln!("Warning: Failed to remove compressed dir: {}", e);
             }
 
             if let Err(e) = fs::rename(&self.backup_dir, &self.images_dir) {
@@ -105,7 +105,7 @@ fn compress_images_in_dir(dir: &Path) -> std::io::Result<()> {
                     if WEBP_LOSSLESS {
                         cmd.args(["-lossless", "1"]);
                     } else {
-                        cmd.args(["-q:v", WEBP_QUALITY]);
+                        cmd.args(["-q:v", &format!("{WEBP_QUALITY}")]);
                     }
 
                     cmd.arg(&webp_path)
